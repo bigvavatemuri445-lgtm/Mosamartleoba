@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>მოსამართლეობა - სასამართლო თამაში</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --gold: #C9A84C;
+    --deep: #0D1117;
+    --panel: #131A24;
+    --card: #1A2332;
+    --border: #2A3A52;
+    --text: #E8DCC8;
+    --muted: #7A8FA6;
+    --red: #C0392B;
+    --green: #1E8449;
+    --blue: #1A5276;
+    --accent: #F4D03F;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'EB Garamond', serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LOBBY ── */
+  #lobby {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% 30%, #1a2a3a 0%, #0D1117 70%);
+    padding: 20px;
+  }
+
+  .logo-wrap {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown .8s ease both;
+  }
+
+  .logo-icon { font-size: 72px; margin-bottom: 8px; }
+
+  .logo-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 6vw, 64px);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 4px;
+    text-shadow: 0 0 40px rgba(201,168,76,.4);
+  }
+
+  .logo-sub {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .lobby-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    width: 100%;
+    max-width: 460px;
+    animation: fadeUp .8s .2s ease both;
+  }
+
+  .lobby-card h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
+  input::placeholder { color: var(--muted); }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 1px;
+  }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-gold:hover { background: #e8c060; transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 8px; }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .divider { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: 3px; margin: 16px 0; }
+
+  /* ── GAME ── */
+  #game { display: none; flex-direction: column; min-height: 100vh; }
+
+  .top-bar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .top-bar-left { display: flex; align-items: center; gap: 12px; }
+  .top-bar-title { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 18px; }
+
+  .player-counter {
+    background: var(--card);
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 14px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .players-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .player-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+  .player-badge.me { border-color: var(--gold); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+  /* ── MAIN LAYOUT ── */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr 260px;
+    gap: 0;
+    flex: 1;
+  }
+
+  @media(max-width:900px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    overflow-y: auto;
+    max-height: calc(100vh - 58px);
+  }
+  .sidebar.right { border-right: none; border-left: 1px solid var(--border); }
+
+  .sidebar h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .case-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color .2s;
+    font-size: 13px;
+  }
+  .case-item:hover, .case-item.active { border-color: var(--gold); }
+  .case-item .case-num { color: var(--muted); font-size: 11px; }
+  .case-item .case-name { color: var(--text); font-weight: 600; margin-top: 2px; }
+  .case-item .case-type { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; margin-top: 4px; }
+  .ct-criminal { background: rgba(192,57,43,.2); color: #e74c3c; }
+  .ct-civil { background: rgba(26,82,118,.2); color: #5dade2; }
+  .ct-admin { background: rgba(30,132,73,.2); color: #2ecc71; }
+
+  /* ── CENTER ── */
+  .center-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+  }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab:hover { color: var(--text); }
+
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    max-height: calc(100vh - 110px);
+  }
+
+  /* ── CASE DETAIL ── */
+  .case-header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .case-header h2 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 22px; }
+  .case-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+  .meta-item { font-size: 13px; color: var(--muted); }
+  .meta-item span { color: var(--text); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 16px;
+    margin: 20px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── DIALOGUE ── */
+  .dialogue-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .dlg-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,.03);
+    border-bottom: 1px solid var(--border);
+  }
+  .dlg-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .av-judge { background: rgba(201,168,76,.2); }
+  .av-prosecutor { background: rgba(192,57,43,.2); }
+  .av-defense { background: rgba(26,82,118,.2); }
+  .av-witness { background: rgba(30,132,73,.2); }
+
+  .dlg-name { font-weight: 600; font-size: 14px; }
+  .dlg-role { font-size: 11px; color: var(--muted); }
+
+  .dlg-body { padding: 12px 14px; font-size: 15px; line-height: 1.7; }
+
+  /* ── DOCUMENT ── */
+  .doc-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .doc-card:hover { border-color: var(--gold); }
+  .doc-card h4 { color: var(--text); font-size: 15px; }
+  .doc-card p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .doc-stamp {
+    display: inline-block;
+    border: 2px solid var(--red);
+    color: var(--red);
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+    transform: rotate(-2deg);
+    display: inline-block;
+  }
+
+  /* ── CHAT / COURTROOM ── */
+  .chat-area {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 110px);
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .msg.mine { align-self: flex-end; background: rgba(201,168,76,.15); border: 1px solid rgba(201,168,76,.3); }
+  .msg.other { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
+  .msg.system { align-self: center; background: rgba(192,57,43,.1); border: 1px solid rgba(192,57,43,.3); color: var(--red); font-size: 12px; text-align: center; max-width: 90%; }
+  .msg-sender { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+
+  .chat-input-wrap {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    gap: 8px;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    font-size: 15px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    outline: none;
+    margin: 0;
+    width: auto;
+  }
+  .chat-input:focus { border-color: var(--gold); }
+  .send-btn {
+    background: var(--gold);
+    border: none;
+    color: #000;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background .2s;
+    white-space: nowrap;
+  }
+  .send-btn:hover { background: #e8c060; }
+
+  /* ── RIGHT SIDEBAR ── */
+  .verdict-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .verdict-box h4 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 13px; margin-bottom: 8px; }
+  .verdict-btn {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all .2s;
+    text-align: left;
+  }
+  .verdict-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .verdict-btn.guilty { border-color: var(--red); color: var(--red); background: rgba(192,57,43,.08); }
+  .verdict-btn.not-guilty { border-color: var(--green); color: var(--green); background: rgba(30,132,73,.08); }
+
+  .event-feed {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .event-feed h4 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 13px; margin-bottom: 8px; }
+  .event-item {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    line-height: 1.5;
+  }
+  .event-item:last-child { border-bottom: none; }
+  .event-item.alert { color: var(--red); }
+
+  /* ── AI OVERLAY ── */
+  .ai-thinking {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(201,168,76,.08);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--gold);
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(201,168,76,.3);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 20px; margin-bottom: 16px; }
+  .modal-close { float: right; background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .modal p { font-size: 15px; line-height: 1.7; color: var(--text); margin-bottom: 10px; }
+
+  /* ── THREAT POPUP ── */
+  .threat-popup {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    background: #1a0a0a;
+    border: 1px solid var(--red);
+    border-radius: 12px;
+    padding: 16px 20px;
+    max-width: 300px;
+    z-index: 500;
+    animation: slideIn .4s ease;
+    display: none;
+  }
+  .threat-popup h4 { color: var(--red); font-family: 'Playfair Display', serif; margin-bottom: 6px; }
+  .threat-popup p { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .threat-close { float: right; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+
+  /* ── SHARE MODAL ── */
+  .share-link-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: monospace;
+    font-size: 13px;
+    color: var(--gold);
+    word-break: break-all;
+    margin: 12px 0;
+    cursor: pointer;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+  @keyframes spin     { to { transform: rotate(360deg); } }
+  @keyframes slideIn  { from { transform:translateX(100px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LOBBY ════════════════ -->
+<div id="lobby">
+  <div class="logo-wrap">
+    <div class="logo-icon">⚖️</div>
+    <div class="logo-title">მოსამართლეობა</div>
+    <div class="logo-sub">Georgian Court Simulation</div>
+  </div>
+
+  <div class="lobby-card" id="lobbyMain">
+    <h2>შედით სათამაშოდ</h2>
+    <input id="nameInput" type="text" placeholder="თქვენი სახელი" maxlength="20"/>
+    <select id="roleSelect">
+      <option value="">-- აირჩიეთ როლი --</option>
+      <option value="judge">👨‍⚖️ მოსამართლე</option>
+      <option value="prosecutor">⚔️ პროკურორი</option>
+      <option value="defense">🛡️ ადვოკატი (დაცვა)</option>
+    </select>
+    <button class="btn btn-gold" onclick="createRoom()">🏛️ შექმენი სასამართლო</button>
+    <div class="divider">── ან ──</div>
+    <input id="joinCode" type="text" placeholder="შეიყვანეთ კოდი (მაგ: ABC123)"/>
+    <button class="btn btn-outline" onclick="joinRoom()">შეიერთე თამაში</button>
+  </div>
+</div>
+
+<!-- ════════════════ GAME ════════════════ -->
+<div id="game">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <span style="font-size:22px">⚖️</span>
+      <span class="top-bar-title">მოსამართლეობა</span>
+      <div class="player-counter" id="playerCounter">1/3</div>
+    </div>
+    <div class="players-row" id="playersRow"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" style="width:auto;padding:6px 14px;font-size:13px" onclick="openShare()">🔗 მოიწვიე</button>
+      <button class="btn btn-outline" style="width:auto;padding:6px 14px;font-size:13px" onclick="openInfo()">ℹ️</button>
+    </div>
+  </div>
+
+  <div class="main-layout">
+
+    <!-- LEFT SIDEBAR: CASES -->
+    <div class="sidebar">
+      <h3>📁 საქმეები</h3>
+      <div id="caseList"></div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="center-panel">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('process')">🏛️ პროცესი</div>
+        <div class="tab" onclick="switchTab('docs')">📄 დოკუმენტები</div>
+        <div class="tab" onclick="switchTab('evidence')">🔍 მტკიცებულება</div>
+        <div class="tab" onclick="switchTab('chat')">💬 სასამართლო ჩატი</div>
+      </div>
+
+      <!-- TAB: PROCESS -->
+      <div class="tab-content" id="tab-process">
+        <div id="processContent"></div>
+      </div>
+
+      <!-- TAB: DOCS -->
+      <div class="tab-content hidden" id="tab-docs">
+        <div id="docsContent"></div>
+      </div>
+
+      <!-- TAB: EVIDENCE -->
+      <div class="tab-content hidden" id="tab-evidence">
+        <div id="evidenceContent"></div>
+      </div>
+
+      <!-- TAB: CHAT (courtroom live) -->
+      <div class="tab-content hidden" id="tab-chat" style="padding:0">
+        <div class="chat-area">
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="ai-thinking" id="aiThinking">
+            <div class="spinner"></div>
+            <span>AI ანალიზი მიმდინარეობს...</span>
+          </div>
+          <div class="chat-input-wrap">
+            <input class="chat-input" id="chatInput" placeholder="დაწერეთ სასამართლო განცხადება..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+            <button class="send-btn" onclick="sendMsg()">გაგზავნა</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="sidebar right">
+      <h3>⚖️ განჩინება</h3>
+      <div class="verdict-box">
+        <h4>გამოიტანეთ განჩინება</h4>
+        <button class="verdict-btn guilty" onclick="issueVerdict('guilty')">🔴 მსჯავრდება</button>
+        <button class="verdict-btn not-guilty" onclick="issueVerdict('not-guilty')">🟢 გამამართლებელი</button>
+        <button class="verdict-btn" onclick="issueVerdict('postpone')">⏸️ გადადება</button>
+        <button class="verdict-btn" onclick="issueVerdict('ruling')">📋 განჩინება</button>
+      </div>
+
+      <h3 style="margin-top:16px">📢 მოვლენები</h3>
+      <div class="event-feed">
+        <div id="eventFeed"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('shareModal').classList.remove('open')">✕</button>
+    <h3>🔗 მოიწვიე მოთამაშეები</h3>
+    <p>გაუგზავნე ეს ლინკი მეგობრებს. მაქსიმუმ 3 ადამიანი შეიძლება.</p>
+    <div class="share-link-box" id="shareLinkBox" onclick="copyLink()">
+      დააკოპირე ლინკი...
+    </div>
+    <p style="font-size:13px;color:var(--muted)">ან კოდი: <span id="roomCodeDisplay" style="color:var(--gold);font-weight:700"></span></p>
+    <button class="btn btn-gold" onclick="copyLink()">📋 კოპირება</button>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('infoModal').classList.remove('open')">✕</button>
+    <h3>ℹ️ როგორ ვთამაშოთ</h3>
+    <p><strong>1-3 მოთამაშე:</strong> მოსამართლე, პროკურორი, ადვოკატი</p>
+    <p><strong>სისხლის სამართალი:</strong> პროკურორი vs ადვოკატი, მოსამართლე წყვეტს</p>
+    <p><strong>სამოქალაქო/ადმინ:</strong> ადვოკატი vs ადვოკატი</p>
+    <p><strong>პროცესი:</strong> გახსენით საქმე, წაიკითხეთ დიალოგები, გადახედეთ დოკუმენტებს, ჩატში განახორციელეთ განჩინება</p>
+    <p><strong>⚠️ სიუჟეტი:</strong> მძაფრი სიუჟეტი მოიცავს მუქარებს, მოტაცებებს და სხვა კრიმინალურ ელემენტებს. მხოლოდ გასართობი მიზნით!</p>
+  </div>
+</div>
+
+<!-- DOC MODAL -->
+<div class="modal-overlay" id="docModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('docModal').classList.remove('open')">✕</button>
+    <h3 id="docModalTitle"></h3>
+    <div id="docModalBody"></div
